@@ -1,0 +1,73 @@
+/* Use the non-interactive title space only on the diagnostic route. */
+body:has(.phone-launch) .identity {visibility:hidden}
+.phone-launch,.phone-report {
+  color:#203746;
+  background:white;
+  border:1px solid #ced9de;
+  border-radius:14px;
+  box-shadow:0 4px 20px #18253612;
+  font-size:14px;
+  line-height:1.45;
+}
+.phone-launch {
+  position:fixed;
+  left:max(14px,env(safe-area-inset-left));
+  top:max(16px,env(safe-area-inset-top));
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-height:46px;
+  padding:0 14px;
+  font-weight:600;
+}
+.phone-launch svg,.phone-report strong {color:#086a64}
+.phone-report {
+  margin:auto;
+  width:min(440px,100% - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding:0;
+  overflow:hidden;
+}
+.phone-report[open] {display:flex;flex-direction:column}
+.phone-report::backdrop {background:#12273466}
+.phone-report header,.phone-report footer,.phone-report label,.phone-links {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  font-weight:600;
+}
+.phone-report header,.phone-report footer {padding:10px 16px;border-bottom:1px solid #dce3e6}
+.phone-report h2 {font-size:19px;letter-spacing:-.5px}
+.phone-report small,.phone-report p {display:block;font-size:13px;color:#536571;font-weight:400}
+.phone-report p[role=alert] {color:#9e3327}
+.phone-report button,.phone-links a {
+  display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;min-width:44px;border-radius:10px;
+}
+.phone-results {padding:8px 16px;overflow:auto;overscroll-behavior:contain}
+.phone-results label.phone-confirm {justify-content:start;min-height:48px;font-size:13px}
+.phone-confirm input {height:19px;width:19px;accent-color:#086a64}
+.phone-results section {border-block-start:1px solid #dce3e6;margin-top:14px;padding-top:10px}
+.phone-report h3,.phone-report label {font-size:15px;font-weight:600}
+.phone-report select,.phone-report textarea {
+  border:1px solid #c5d2da;border-radius:8px;background:white;color:#203746;
+  font-weight:400;font-size:14px;min-height:44px;padding:6px;
+}
+.phone-report strong {display:block;margin:6px 0 2px;font-size:16px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.phone-report .phone-notes {display:block;margin:16px 0 8px}
+.phone-report textarea {width:100%;font-size:16px;resize:vertical;margin-top:6px}
+.phone-links a {text-decoration:underline;font-size:13px}
+.phone-report footer {border-top:1px solid #dce3e6;border-bottom:none}
+.phone-report footer button {flex:1;font-size:13px}
+.phone-report footer button:last-child {background:#106660;color:white}
+@media (max-height:500px) {
+  .phone-report header,.phone-report footer {padding-block:4px}
+  .phone-report header>div {display:flex;align-items:center;gap:12px}
+}
+@media (max-height:600px) and (orientation:landscape) {
+  .studio:has(.layers-panel.mobile-open) ~ .phone-launch {display:none}
+}
+
+.phone-report summary {cursor:pointer;font-weight:600;line-height:44px}
+.phone-report details textarea {font:13px/1.4 monospace;overflow-wrap:anywhere}
