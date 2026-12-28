@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {Activity, Download, X} from 'lucide-react';
 import {MobileProbe, runSource} from './mobile-probe';
+import {RunHistory, accountRequest, build} from './run-history';
 import './phone-test.css';
 
 export const probe = new MobileProbe();
@@ -11,6 +12,12 @@ const heap = (n:number|null) => n === null ? 'Unavailable' : n+' MiB';
 export function PhoneTest() {
   const panel = useRef<HTMLDialogElement>(null);
   const [open,setOpen] = useState(false);
+  const [history,setHistory] = useState(false);
+  const pending = useRef<string|null>(null);
+  const [saving,setSaving] = useState(false);
+  const [failed,setFailed] = useState(false);
+  const [saved,setSaved] = useState<number>();
+  const locked = !!pending.current;
   const [confirmed,setConfirmed] = useState(false);
   const [checks,setChecks] = useState<Record<string,string>>({
     Loading:'Unchecked', Multitouch:'Unchecked', Rendering:'Unchecked', Selection:'Unchecked', Orientation:'Unchecked'
@@ -26,14 +33,27 @@ export function PhoneTest() {
   const screen = data.screenOrientations.at(-1);
 
   useEffect(()=>{
-    if (!open) return;
+    if (!open || history) return;
     const timer = setInterval(()=>setData(probe.snapshot()),1000);
     return ()=>clearInterval(timer);
-  },[open]);
+  },[open,history]);
+
+  async function saveRun() {
+    if (!build || saving || saved) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      pending.current ??= JSON.stringify({id:crypto.randomUUID(), report:JSON.parse(reportJSON())});
+      const result=await accountRequest('',pending.current) as {seq:number};
+      if (!Number.isSafeInteger(result.seq)) throw Error();
+      setSaved(result.seq);
+    } catch { setFailed(true); }
+    finally { setSaving(false); }
+  }
 
   function reportJSON() {
     const report = {
-      format:'human-atlas-mobile-v1', source, exportedAt:new Date().toISOString(),
+      format:'human-atlas-mobile-v1', build, source, exportedAt:new Date().toISOString(),
       browser:navigator.userAgent, dpr:devicePixelRatio, maxTouchPoints:navigator.maxTouchPoints,
       observations:{checks,notes}, measurements:probe.snapshot(),
       pageOpenedAt:new Date(performance.timeOrigin).toISOString()
@@ -54,7 +74,7 @@ export function PhoneTest() {
   function check(name:string, instruction:string, value:string, detail:string) {
     return <section>
       <label>{name}
-        <select aria-label={name+' observation'} value={checks[name]}
+        <select disabled={locked} aria-label={name+' observation'} value={checks[name]}
           onChange={e=>setChecks({...checks,[name]:e.target.value})}>
           <option>Unchecked</option><option>Looks good</option><option>Issue</option>
         </select>
@@ -73,12 +93,15 @@ export function PhoneTest() {
     }}><Activity size={18}/>Phone test</button>
     <dialog className="phone-report" ref={panel} aria-labelledby="phone-title" onClose={()=>setOpen(false)}>
       <header>
-        <div><h2 id="phone-title">Phone test</h2><small>{source}</small></div>
+        <div><h2 id="phone-title">{history?'Run history':'Phone test'}</h2><small>{history?'Your account':source}</small></div>
+        {build && !history && <button className="run-tab" disabled={saving} onClick={()=>setHistory(true)}>History</button>}
         <button aria-label="Return to atlas" onClick={()=>panel.current?.close()}><X size={20}/></button>
       </header>
-      <div className="phone-results">
+      {history ? <div className="phone-results" key="history">{open && <RunHistory/>}</div> :
+      <div className="phone-results" key="test">
+        {build && <small>Viewer build {build}</small>}
         {!automated && <label className="phone-confirm">
-          <input type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
+          <input disabled={locked} type="checkbox" checked={confirmed} onChange={e=>setConfirmed(e.target.checked)}/>
           I’m testing on a physical Galaxy S25
         </label>}
         <p>Close this panel to try each action. Reopen it to review readings and record what you saw.</p>
@@ -105,10 +128,11 @@ export function PhoneTest() {
           <p>Excludes GPU and total device memory.</p>
         </section>
         <label className="phone-notes">Test notes
-          <textarea rows={3} maxLength={1000} value={notes} placeholder="Browser, repeat load, stalls, or missed taps"
+          <textarea disabled={locked} rows={3} maxLength={1000} value={notes} placeholder="Browser, repeat load, stalls, or missed taps"
             onChange={e=>setNotes(e.target.value)}/>
         </label>
-        <p>Readings stay on this page. JSON includes browser details and notes. Reloading clears the run.</p>
+        <p>{build?'Save one snapshot per run to your account, including browser details and notes.':'Readings stay on this page. JSON includes browser details and notes.'} Reloading clears the current test.</p>
+        {build && <button className="export-json" onClick={download}><Download size={16}/>Save JSON</button>}
         <details onToggle={e=>setReportText(e.currentTarget.open ? reportJSON() : '')}>
           <summary>View or copy JSON</summary>
           <p>Tap to select this snapshot, then copy it. Close and reopen to refresh.</p>
@@ -117,10 +141,15 @@ export function PhoneTest() {
         </details>
         <div className="phone-links"><a href={location.href}>New run</a>
           <a href="/">Exit diagnostics</a></div>
-      </div>
+      </div>}
+      {!history && failed && <p className="run-feedback" role="alert">Save unconfirmed. Check your connection and sign-in. Retry sends the same snapshot.</p>}
+      {!history && saved && <p className="run-feedback" role="status">Run #{saved} saved. New readings require a new run.</p>}
       <footer>
         <button onClick={()=>panel.current?.close()}>Back to atlas</button>
-        <button onClick={download}><Download size={16}/>Save JSON</button>
+        {history ? <button onClick={()=>setHistory(false)}>Current test</button> :
+         build ? saved ? <button onClick={()=>location.reload()}>New run</button> :
+          <button onClick={saveRun} disabled={saving || (!failed && load.readyMs === null && !load.error)}>{saving?'Saving…':failed?'Retry save':'Save run'}</button>
+         : <button onClick={download}><Download size={16}/>Save JSON</button>}
       </footer>
     </dialog>
   </>;

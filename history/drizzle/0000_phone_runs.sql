@@ -1,0 +1,32 @@
+CREATE TABLE phone_runs (
+  seq INTEGER PRIMARY KEY AUTOINCREMENT,
+  owner TEXT NOT NULL,
+  run_id TEXT NOT NULL,
+  saved_at TEXT NOT NULL,
+  build TEXT NOT NULL,
+  source TEXT NOT NULL,
+  browser TEXT NOT NULL,
+  viewport TEXT,
+  ready_ms REAL,
+  first_geometry_ms REAL,
+  active_fps REAL,
+  p95_ms REAL,
+  intervals INTEGER NOT NULL,
+  over_50_ms INTEGER NOT NULL,
+  heap_ready_mib REAL,
+  heap_review_mib REAL,
+  hits INTEGER NOT NULL,
+  misses INTEGER NOT NULL,
+  mean_highlight_ms REAL,
+  pinches INTEGER NOT NULL,
+  zooms INTEGER NOT NULL,
+  unexpected_picks INTEGER NOT NULL,
+  viewport_flips INTEGER NOT NULL,
+  load_error TEXT,
+  checks TEXT NOT NULL,
+  notes TEXT NOT NULL,
+  report TEXT NOT NULL,
+  UNIQUE(owner, run_id)
+);
+--> statement-breakpoint
+CREATE INDEX phone_runs_history ON phone_runs(owner, seq DESC);

@@ -31,6 +31,7 @@ npm run check
 node scripts/validate-atlas.mjs
 node scripts/validate-interactions.mjs
 node scripts/validate-orbit.mjs
+node scripts/validate-history.mjs
 npm run build
 ```
 
@@ -52,9 +53,9 @@ On the phone, open `http://<computer-LAN-IP>:4173/?diagnostics=1` in Chrome or S
 1. Start in portrait with auto-rotate enabled on the phone. Open **Phone test** at the top left. Confirm the physical device only if using your S25. Close the panel to interact. Reopen it to inspect readings and set your observations.
 2. Wait for the whole model. Spread two fingers, lift both, then pinch. Check that the model zooms in and out and no details open. Drag with one finger for 10 seconds. Look for pauses or accidental selections.
 3. Tap a visible structure. Compare the name and highlight to your target. Isolate it, turn to landscape and back, and check the selection, framing, readable details, and controls. Clear selection and tap empty space to exercise a miss.
-4. Review the JS heap if available. Record the browser, connection, first or repeat load, and any issues. **Save JSON** before **New run** or **Exit diagnostics**. If downloads are blocked, use **View or copy JSON** and tap the snapshot to select it. Repeat under the same conditions for comparison. The first run may already have cached files.
+4. Review the JS heap if available. Record the browser, connection, first or repeat load, and any issues. On the signed-in build, tap **Save run** before **New run** or **Exit diagnostics**. Wait for the saved run number. **Save JSON** remains available on every build. If downloads are blocked, use **View or copy JSON** and tap the snapshot to select it. Repeat under the same conditions for comparison. The first run may already have cached files.
 
-The export separates observations from measurements. It includes browser and display context, notes, and the current run only. No report is uploaded. The source defaults to **Unverified browser**. A checkbox records a **self-reported** S25. WebDriver, synthetic touch starts, or `?diagnostics=1&automated=1` label the run **Automated browser**. Always use that flag for browser automation. A touch-capable browser, trusted input, or matching viewport alone cannot prove hardware use.
+The export separates observations from measurements. It includes browser and display context, notes, and the current run only. Static builds keep data on the device. The account build sends a snapshot only when you tap **Save run** or retry that save. The source defaults to **Unverified browser**. A checkbox records a **self-reported** S25. WebDriver, synthetic touch starts, or `?diagnostics=1&automated=1` label the run **Automated browser**. Always use that flag for browser automation. A touch-capable browser, trusted input, or matching viewport alone cannot prove hardware use.
 
 | Reading | Interpretation |
 | --- | --- |
@@ -64,6 +65,16 @@ The export separates observations from measurements. It includes browser and dis
 | Selection | Touch taps accepted by the existing picker, including misses. The last 12 include mesh ID, name, pick duration, and time from release handling through the matching scene draw with details open. Draw timings measure renderer submission. They exclude display scanout and do not establish GPU completion. |
 | Orientation | The last 20 viewport resizes include CSS size, drawing buffer dimensions, selection, isolation, and time to draw. Aspect flips can also come from resizing. Screen orientation events are recorded independently when supported. |
 | Memory | Approximate JS heap in MiB at diagnostic startup, full draw, and review/export when the browser exposes `performance.memory`. Values may be rounded or shared. These readings cannot establish total GPU, tab, or device memory. Missing readings appear as a dash or “Unavailable” and export as `null`. |
+
+### Account history
+
+Open **Phone test → History** to see your saved runs across devices. Each save freezes one report, including the notes, browser, timestamps, and viewer build. Start a new run to record another sample. Retrying a save uses the original snapshot and ID. Unsaved results from earlier versions cannot be recovered from the server.
+
+History compares the selected run with an earlier build of the same source when available. Use **Compare with** to change the baseline or load older runs. Check browser, screen size, cache conditions, and sample counts before attributing a difference to a code change. A dash marks a missing measurement. A single pair of runs cannot establish a trend.
+
+The standard Vite and Vercel builds remain static. To package the private Sites version, run `npm run build` then `node scripts/build-phone-site.mjs`. Use the generated `phone-dist/` as the deployment's `dist/`, with `history/drizzle/` at the deployment root as `drizzle/`. Preserve the same project and D1 binding `DB` on updates. This Worker requires trusted Sites sign-in headers. Do not expose it directly to clients that can set identity headers. Its compiled viewer and model files determine the 12-character build ID.
+
+The `phone_runs` table holds one report per account and run ID. It includes summary columns for direct review through the private Site’s database tools. The API scopes reads and writes to the signed-in visitor. Data persists across updates to that Site. The history validation script runs with local test identities and an isolated D1 database.
 
 ## Anatomy data
 

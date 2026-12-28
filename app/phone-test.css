@@ -71,3 +71,20 @@ body:has(.phone-launch) .identity {visibility:hidden}
 
 .phone-report summary {cursor:pointer;font-weight:600;line-height:44px}
 .phone-report details textarea {font:13px/1.4 monospace;overflow-wrap:anywhere}
+.phone-report .run-tab {margin-left:auto;padding:0 8px;color:#086a64}
+.phone-report .run-feedback {padding:6px 16px;border-top:1px solid #dce3e6}
+.phone-report .export-json,.run-history button {color:#086a64;font-weight:600}
+.phone-report .run-history label {display:block;margin:8px 0 4px}
+.run-history select {display:block;width:100%;margin-top:5px;text-overflow:ellipsis}
+.run-history table {width:100%;font-variant-numeric:tabular-nums;font-size:13px;margin:12px 0}
+.run-history td,.run-history th {padding:7px 2px;border-bottom:1px solid #e3ebed;text-align:right}
+.run-history th:first-child {text-align:left;font-weight:500}
+.run-history td:last-child {color:#086a64}
+.run-history section,.run-history blockquote {overflow-wrap:anywhere}
+.run-history blockquote {white-space:pre-wrap;background:#eff6f5;margin-top:8px;padding:8px;border-radius:6px}
+.phone-report .history-caution {margin-top:10px;color:#885118}
+@media(max-width:360px){
+  .phone-report header {padding-inline:9px;gap:4px}
+  .run-history table {font-size:12px}
+  .phone-report .run-tab {padding:0 3px}
+}
